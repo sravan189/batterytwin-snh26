@@ -7,10 +7,10 @@ const tasks = {
   audio: { rate: 10, boost: 0.18, sensor: 0.02 },
 };
 const policies = [
-  { key:'brightness', icon:'☼', title:'Dim display when idle', detail:'Lower brightness outside active tasks', saving:0.14 },
-  { key:'sync', icon:'⇄', title:'Batch background sync', detail:'Pause low-priority network refreshes', saving:0.09 },
-  { key:'sensors', icon:'⌖', title:'Right-size sensor sampling', detail:'Keep GPS precise for navigation', saving:0.11 },
-  { key:'compute', icon:'◌', title:'Defer background compute', detail:'Save CPU/GPU for your chosen tasks', saving:0.08 },
+  { key:'brightness', icon:'☼', title:'Dim display when idle', detail:'Lower brightness outside active tasks' },
+  { key:'sync', icon:'⇄', title:'Batch background sync', detail:'Pause low-priority network refreshes' },
+  { key:'sensors', icon:'⌖', title:'Right-size sensor sampling', detail:'Keep GPS precise for navigation' },
+  { key:'compute', icon:'◌', title:'Defer background compute', detail:'Save CPU/GPU for your chosen tasks' },
 ];
 const policyState = Object.fromEntries(policies.map(p => [p.key, true]));
 let applied = false;
@@ -24,19 +24,22 @@ function renderPolicies() {
 
 function calc() {
   const start = Number(batteryInput.value);
-  let minutes = 0, raw = 0, optimized = 0;
+  let minutes = 0, raw = 0, optimized = 0, taskRaw = 0, taskOptimized = 0;
   const active = Object.keys(tasks).filter(k => $(`[data-task="${k}"]`).checked);
   active.forEach(k => {
     const duration = clamp(Number($(`[data-duration="${k}"]`).value) || 0, 0, 600);
     const model = tasks[k]; minutes += duration;
     const hours = duration / 60;
     raw += model.rate * hours;
+    taskRaw += model.rate * hours;
     let rate = model.rate;
     if (policyState.brightness) rate -= model.rate * 0.07;
     if (policyState.sync) rate -= model.rate * 0.04;
     if (policyState.compute) rate -= model.rate * 0.05;
     if (policyState.sensors) rate -= model.rate * model.sensor;
-    optimized += Math.max(model.rate * .7, rate) * hours;
+    const plannedEnergy = Math.max(model.rate * .7, rate) * hours;
+    optimized += plannedEnergy;
+    taskOptimized += plannedEnergy;
   });
   const windowHours = Number($('#chargeWindow').value) / 60;
   const ambientRate = 5.2;
@@ -47,10 +50,11 @@ function calc() {
   // Conventional management waits for the 20% low-battery threshold, then
   // trims a little background work. The Twin applies a task-aware plan now.
   const baselineReserve = start - (raw * (start - raw < 20 ? .94 : 1));
-  const saved = baselineReserve - twinReserve;
+  const saved = twinReserve - baselineReserve;
+  const taskSaving = taskRaw ? clamp((taskRaw - taskOptimized) / taskRaw * 100, 0, 100) : 0;
   const runtime = start / (active.length ? Math.max(8, raw / Math.max(minutes/60, .25)) : ambientRate);
   const risk = twinReserve < 8 ? 'bad' : twinReserve < 18 || minutes/60 > windowHours ? 'warn' : 'good';
-  return {start, minutes, raw, optimized, windowHours, twinReserve, baselineReserve, saved, runtime, risk, active};
+  return {start, minutes, raw, optimized, windowHours, twinReserve, baselineReserve, saved, taskSaving, runtime, risk, active};
 }
 
 function update() {
@@ -74,8 +78,7 @@ function update() {
   $('#comparisonText').textContent = `Finishes with ${Math.round(Math.abs(d.saved))}% ${d.saved >= 0 ? 'more' : 'less'} battery in this scenario.`;
   $('#baselineBar').style.width = `${clamp(d.baselineReserve, 0, 100)}%`;
   $('#twinBar').style.width = `${clamp(d.twinReserve, 0, 100)}%`;
-  const policySaving = policies.reduce((sum,p) => sum + (policyState[p.key] ? p.saving : 0), 0);
-  $('#planImpact').textContent = `Save up to ${Math.round(policySaving*100)}% task energy`;
+  $('#planImpact').textContent = d.active.length ? `~${Math.round(d.taskSaving)}% on selected tasks` : 'Add tasks to estimate savings';
   drawChart(d);
   if (applied) $('#applyNote').textContent = 'Plan applied in simulation · update your tasks to see the forecast respond.';
 }
