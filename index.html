@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101114" />
+  <meta name="description" content="BatteryTwin forecasts whether your phone can finish its next task and builds an adaptive power plan." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>BatteryTwin — Finish what matters</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="BatteryTwin home"><span class="brand-mark">B<span>↗</span></span><span>BATTERY<span class="muted">TWIN</span><small>ENERGY INTELLIGENCE / 01</small></span></a>
+    <nav aria-label="Main navigation"><a href="#forecast">FORECAST</a><a href="#workload">WORKLOAD</a><a href="#policy">POWER PLAN</a></nav>
+    <span class="live"><i></i> SIMULATION LIVE</span>
+  </header>
+  <main id="top">
+    <section class="intro">
+      <div><div class="eyebrow">SNH'26 · APP DEVELOPMENT · SNH-AD-03</div><h1>Make it to<br /><span>what matters.</span></h1><p class="lede">A battery that thinks ahead. Forecast the energy your next task needs, then adapt your phone before it’s too late.</p></div>
+      <div class="intro-aside"><span class="pill">BATTERYTWIN / PROTOTYPE</span><p>Your energy estimate updates as you shape the day ahead.</p><a href="#workload">BUILD A WORKLOAD <span>↓</span></a></div>
+    </section>
+
+    <section class="dashboard" id="forecast" aria-label="Battery forecast dashboard">
+      <div class="panel current-panel">
+        <div class="panel-head"><div><span class="eyebrow">01 / DEVICE STATE</span><h2>Right now</h2></div><span class="icon-badge">◉</span></div>
+        <div class="charge-ring" id="chargeRing"><div><strong id="batteryValue">68<span>%</span></strong><small>CHARGE LEFT</small></div></div>
+        <label class="range-label" for="battery"><span>Starting battery</span><b id="batteryLabel">68%</b></label>
+        <input id="battery" type="range" min="5" max="100" value="68" aria-label="Starting battery percentage" />
+        <div class="device-facts"><div><span>HEALTH</span><b>Good <i class="green-dot"></i></b></div><div><span>EST. CAPACITY</span><b>4,200 mAh</b></div><div><span>LAST CHARGE</span><b>08:10 today</b></div></div>
+        <p class="disclaimer">Demo device values. Connect a native companion to read real battery telemetry.</p>
+      </div>
+
+      <div class="panel forecast-panel">
+        <div class="panel-head"><div><span class="eyebrow">02 / PREDICTIVE BATTERY INTELLIGENCE</span><h2>Will you make it?</h2></div><span class="model-chip">TWIN MODEL <span>v0.1</span></span></div>
+        <div class="forecast-result"><div class="result-icon" id="resultIcon">✓</div><div><strong id="verdict">You’re on track</strong><span id="verdictSub">Your plan fits with energy to spare.</span></div><div class="confidence"><b id="confidence">84%</b><small>CONFIDENCE</small></div></div>
+        <div class="metric-row"><div class="metric"><span>NEED FOR YOUR PLAN</span><b id="needed">34<span>%</span></b><small>estimated battery</small></div><div class="metric"><span>AFTER YOUR PLAN</span><b id="remaining">34<span>%</span></b><small>projected reserve</small></div><div class="metric"><span>EST. RUN TIME</span><b id="runtime">5.8<span>h</span></b><small>at current usage</small></div></div>
+        <div class="chart-wrap"><div class="chart-caption"><span>PROJECTED CHARGE</span><span><i></i> CURRENT POLICY &nbsp; <i class="blue-key"></i> BATTERYTWIN PLAN</span></div><canvas id="chart" aria-label="Projected battery over time chart"></canvas><div class="chart-axis"><span>NOW</span><span id="axisMid">45 MIN</span><span id="axisEnd">90 MIN</span></div></div>
+        <div class="comparison"><div><span class="eyebrow">TWIN VS. USUAL LOW-POWER MODE</span><b id="saved">+11% more reserve</b><small id="comparisonText">Finishes with 11% more battery in this scenario.</small></div><div class="comparison-bars"><span><i id="baselineBar"></i></span><span class="twin-bar"><i id="twinBar"></i></span><small>USUAL&nbsp;&nbsp;&nbsp;&nbsp;TWIN</small></div></div>
+      </div>
+    </section>
+
+    <section class="lower-grid" id="workload">
+      <div class="panel workload-panel"><div class="panel-head"><div><span class="eyebrow">03 / FUTURE-TASK SIMULATOR</span><h2>What’s on your agenda?</h2></div><span class="step-no">01—03</span></div><p class="section-note">Choose what’s next. The Twin estimates energy from duration, radio, screen and sensor demand.</p>
+        <div class="task-list">
+          <label class="task"><input type="checkbox" data-task="navigation" checked /><span class="task-icon">⌖</span><span class="task-name"><b>Navigation</b><small>GPS · screen · mobile data</small></span><span class="task-duration"><input type="number" aria-label="Navigation duration in minutes" value="60" min="0" max="600" data-duration="navigation" /><small>MIN</small></span></label>
+          <label class="task"><input type="checkbox" data-task="camera" checked /><span class="task-icon">▣</span><span class="task-name"><b>Camera + video</b><small>Camera · GPU · storage</small></span><span class="task-duration"><input type="number" aria-label="Camera duration in minutes" value="20" min="0" max="600" data-duration="camera" /><small>MIN</small></span></label>
+          <label class="task"><input type="checkbox" data-task="streaming" /><span class="task-icon">▷</span><span class="task-name"><b>Video call / streaming</b><small>Display · CPU · network</small></span><span class="task-duration"><input type="number" aria-label="Streaming duration in minutes" value="30" min="0" max="600" data-duration="streaming" /><small>MIN</small></span></label>
+          <label class="task"><input type="checkbox" data-task="audio" /><span class="task-icon">♫</span><span class="task-name"><b>Audio + background apps</b><small>Bluetooth · background compute</small></span><span class="task-duration"><input type="number" aria-label="Audio duration in minutes" value="45" min="0" max="600" data-duration="audio" /><small>MIN</small></span></label>
+        </div>
+        <div class="charge-opportunity"><span class="plug">ϟ</span><span><b>Next chance to charge</b><small>When can you plug in?</small></span><select id="chargeWindow" aria-label="Next charging opportunity"><option value="120">In 2 hours</option><option value="60">In 1 hour</option><option value="180" selected>In 3 hours</option><option value="360">In 6 hours</option><option value="720">In 12 hours</option></select></div>
+      </div>
+
+      <div class="panel policy-panel" id="policy"><div class="panel-head"><div><span class="eyebrow">04 / ADAPTIVE RESOURCE MANAGEMENT</span><h2>Your power plan</h2></div><span class="spark">✳</span></div><p class="section-note">Small, targeted changes that protect your next task.</p><div class="policy-list" id="policyList"></div><div class="policy-footer"><span>PLAN IMPACT</span><b id="planImpact">Save up to 11% battery</b></div><button id="applyPlan" class="primary-btn">Apply adaptive plan <span>↗</span></button><p class="apply-note" id="applyNote">Preview mode · changes are simulated on this device.</p></div>
+    </section>
+
+    <section class="how-section"><div><span class="eyebrow">HOW THE TWIN THINKS</span><h2>See the future.<br /><span>Keep your options.</span></h2></div><div class="how-steps"><article><span>01</span><div><b>Observe</b><p>Collect energy signals: battery, CPU, display, radios and sensors.</p></div></article><article><span>02</span><div><b>Forecast</b><p>Estimate task demand until your next charging opportunity.</p></div></article><article><span>03</span><div><b>Adapt</b><p>Protect the tasks you choose. You stay in control of every change.</p></div></article></div></section>
+    <section class="model-note"><span class="eyebrow">PROTOTYPE NOTE</span><p>This interactive web prototype uses a transparent, editable energy model to demonstrate forecasting and policy comparison. It does not collect phone sensors or change system settings. The Android/iOS implementation would use platform battery APIs, opt-in usage signals and native power controls; estimates here are illustrative, not a promise of device runtime.</p></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#top"><span class="brand-mark">B<span>↗</span></span><span>BATTERY<span class="muted">TWIN</span><small>SNH'26 / BUILD. BREAK. INNOVATE.</small></span></a><span>AN APP DEVELOPMENT TRACK PROTOTYPE</span><a href="#top">BACK TO TOP ↑</a></footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
